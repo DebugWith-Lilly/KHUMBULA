@@ -1,13 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>KHUMBULA | Shop & Support</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
@@ -54,7 +55,9 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        button, input, select {
+        button,
+        input,
+        select {
             font-family: inherit;
         }
 
@@ -114,7 +117,7 @@
             margin: 0 auto;
         }
 
-        /* CENTRED SHOP & SUPPORT HEADING */
+        /* PAGE HEADING */
 
         .page-heading {
             text-align: center;
@@ -177,7 +180,7 @@
             display: block;
         }
 
-        /* SECTION */
+        /* SECTION CARDS */
 
         .section-card {
             background: var(--card);
@@ -202,7 +205,7 @@
             font-weight: 700;
         }
 
-        /* SEARCH */
+        /* SEARCH AND FILTERS */
 
         .search-input,
         .filter-select {
@@ -257,8 +260,6 @@
             transform: translateY(-4px);
             box-shadow: var(--shadow);
         }
-
-        /* EMPTY IMAGE PLACEHOLDER */
 
         .product-image {
             width: 100%;
@@ -737,7 +738,7 @@
     <main class="shop-container">
         <div class="shop-content">
 
-            <!-- CENTRED PAGE TITLE -->
+            <!-- PAGE TITLE -->
             <header class="page-heading">
                 <h1>Shop &amp; Support</h1>
                 <p>A little something to make every day feel easier.</p>
@@ -746,31 +747,37 @@
             <!-- TABS -->
             <nav class="tabs" role="tablist">
 
-                <button class="tab-button active"
-                        data-tab="products-tab"
-                        role="tab"
-                        aria-selected="true">
+                <button
+                    class="tab-button active"
+                    data-tab="products-tab"
+                    role="tab"
+                    aria-selected="true">
                     Products
                 </button>
 
-                <button class="tab-button"
-                        data-tab="services-tab"
-                        role="tab"
-                        aria-selected="false">
+                <button
+                    class="tab-button"
+                    data-tab="services-tab"
+                    role="tab"
+                    aria-selected="false">
                     Services
                 </button>
 
-                <button class="tab-button"
-                        data-tab="cart-tab"
-                        role="tab"
-                        aria-selected="false">
+                <button
+                    class="tab-button"
+                    data-tab="cart-tab"
+                    role="tab"
+                    aria-selected="false">
                     Cart (<span id="cart-count">0</span>)
                 </button>
 
             </nav>
 
             <!-- PRODUCTS -->
-            <section id="products-tab" class="tab-panel active" role="tabpanel">
+            <section
+                id="products-tab"
+                class="tab-panel active"
+                role="tabpanel">
 
                 <div class="section-card">
 
@@ -783,7 +790,7 @@
                         id="product-search"
                         class="search-input"
                         placeholder="Search products..."
-                    >
+                        aria-label="Search products">
 
                     <div id="product-list" class="product-grid"></div>
 
@@ -792,7 +799,11 @@
             </section>
 
             <!-- SERVICES -->
-            <section id="services-tab" class="tab-panel" role="tabpanel" hidden>
+            <section
+                id="services-tab"
+                class="tab-panel"
+                role="tabpanel"
+                hidden>
 
                 <div class="section-card">
 
@@ -802,13 +813,18 @@
 
                     <div class="filter-row">
 
-                        <select id="service-category" class="filter-select">
+                        <select
+                            id="service-category"
+                            class="filter-select"
+                            aria-label="Filter services by category">
+
                             <option value="all">All categories</option>
                             <option value="Psychologist">Psychologist</option>
                             <option value="Therapist">Therapist</option>
                             <option value="Caregiver">Caregiver</option>
                             <option value="Healthcare">Healthcare</option>
                             <option value="Other">Other</option>
+
                         </select>
 
                         <input
@@ -816,7 +832,7 @@
                             id="service-search"
                             class="search-input"
                             placeholder="Search services..."
-                        >
+                            aria-label="Search services">
 
                     </div>
 
@@ -827,7 +843,11 @@
             </section>
 
             <!-- CART -->
-            <section id="cart-tab" class="tab-panel" role="tabpanel" hidden>
+            <section
+                id="cart-tab"
+                class="tab-panel"
+                role="tabpanel"
+                hidden>
 
                 <div class="section-card">
 
@@ -876,6 +896,7 @@
                         <div id="cart-message"></div>
 
                         <div id="checkout-section" hidden>
+
                             <div id="checkout-result"></div>
 
                             <button
@@ -884,6 +905,7 @@
                                 class="action-button secondary-button">
                                 Close
                             </button>
+
                         </div>
 
                     </div>
@@ -899,30 +921,65 @@
     <nav class="bottom-nav" aria-label="Main navigation">
 
         <a href="dashboard.html" class="nav-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
                 <path d="m3 10 9-7 9 7"/>
                 <path d="M5 9v12h14V9"/>
                 <path d="M9 21v-7h6v7"/>
+
             </svg>
+
             <span>Home</span>
+
         </a>
 
-        <a href="location.html" class="location-nav" aria-label="Open location">
+        <a
+            href="location.html"
+            class="location-nav"
+            aria-label="Open location">
+
             <div class="location-button">
-                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+
                     <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
                     <circle cx="12" cy="10" r="2.5"/>
+
                 </svg>
+
             </div>
+
             <span class="location-label">Location</span>
+
         </a>
 
         <a href="reminders.html" class="nav-item">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+
                 <rect x="5" y="3" width="14" height="18" rx="2"/>
                 <path d="M9 3v3M15 3v3M9 10h6M9 14h6M9 18h3"/>
+
             </svg>
+
             <span>Reminder</span>
+
         </a>
 
     </nav>

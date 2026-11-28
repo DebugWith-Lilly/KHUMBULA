@@ -1,21 +1,18 @@
-// ============================================
-// KHUMBULA - FIREBASE LOGIN
-// ============================================
 
 import {
     signInWithEmailAndPassword,
     sendPasswordResetEmail,
     setPersistence,
     browserLocalPersistence
-} from
-    "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 import { auth } from "./firebase.js";
 
+// ============================================
+// KHUMBULA AUTHENTICATION
+// ============================================
 
-// ============================================
 // GET HTML ELEMENTS
-// ============================================
 
 const loginForm = document.getElementById("login-form");
 
@@ -27,7 +24,6 @@ const loginMessage = document.getElementById("login-message");
 
 const forgotPassword = document.getElementById("forgot-password");
 const selectedLanguage = document.getElementById("selected-language");
-
 
 // ============================================
 // LANGUAGE MESSAGES
@@ -61,7 +57,6 @@ const messages = {
     }
 };
 
-
 // ============================================
 // GET CURRENT LANGUAGE
 // ============================================
@@ -72,125 +67,144 @@ function getText() {
     return messages[language] || messages.en;
 }
 
-
 // ============================================
-// SHOW MESSAGE
+// DISPLAY LOGIN MESSAGES
 // ============================================
 
 function showMessage(message, type = "info") {
+
+    if (!loginMessage) return;
+
     loginMessage.textContent = message;
     loginMessage.style.display = "block";
 
     if (type === "error") {
         loginMessage.style.background = "#F8E0D8";
         loginMessage.style.color = "#8A3827";
+
     } else if (type === "success") {
         loginMessage.style.background = "#E7E8D9";
         loginMessage.style.color = "#40543C";
+
     } else {
         loginMessage.style.background = "#F3E5D8";
         loginMessage.style.color = "#75452F";
     }
 }
 
-
 // ============================================
-// FIREBASE LOGIN
-// VERIFY EXISTING FIREBASE AUTH USERS
+// LOGIN FORM
 // ============================================
 
-loginForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
+if (loginForm) {
 
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
+    loginForm.addEventListener("submit", async function (event) {
 
-    const text = getText();
+        event.preventDefault();
 
-    if (!email || !password) {
-        showMessage(text.invalid, "error");
-        return;
-    }
+        const email = emailInput?.value.trim();
+        const password = passwordInput?.value;
 
-    loginButton.disabled = true;
+        const text = getText();
 
-    showMessage(text.signingIn);
-
-    try {
-        // Keep the user signed in on this browser
-        await setPersistence(auth, browserLocalPersistence);
-
-        // Firebase verifies the existing user's credentials
-        const userCredential = await signInWithEmailAndPassword(
-            auth,
-            email,
-            password
-        );
-
-        const user = userCredential.user;
-
-        console.log("KHUMBULA authenticated user:", user.uid);
-
-        showMessage(text.success, "success");
-
-        // Login successful - open dashboard
-        window.location.href = "dashboard.html";
-
-    } catch (error) {
-        console.error("Firebase authentication error:", error.code);
-
-        switch (error.code) {
-            case "auth/invalid-credential":
-            case "auth/wrong-password":
-            case "auth/user-not-found":
-            case "auth/invalid-email":
-                showMessage(text.invalid, "error");
-                break;
-
-            case "auth/user-disabled":
-                showMessage(text.disabled, "error");
-                break;
-
-            case "auth/network-request-failed":
-                showMessage(text.network, "error");
-                break;
-
-            default:
-                showMessage(text.error, "error");
-                break;
+        if (!email || !password) {
+            showMessage(text.invalid, "error");
+            return;
         }
 
-        loginButton.disabled = false;
-    }
-});
+        loginButton.disabled = true;
 
+        showMessage(text.signingIn);
+
+        try {
+
+            // Keep user signed in on this browser
+            await setPersistence(auth, browserLocalPersistence);
+
+            // Authenticate existing Firebase user
+            const userCredential = await signInWithEmailAndPassword(
+                auth,
+                email,
+                password
+            );
+
+            const user = userCredential.user;
+
+            console.log("KHUMBULA authenticated user:", user.uid);
+
+            showMessage(text.success, "success");
+
+            // Redirect to dashboard
+            window.location.href = "dashboard.html";
+
+        } catch (error) {
+
+            console.error("Firebase authentication error:", error.code);
+
+            switch (error.code) {
+
+                case "auth/invalid-credential":
+                case "auth/wrong-password":
+                case "auth/user-not-found":
+                case "auth/invalid-email":
+                    showMessage(text.invalid, "error");
+                    break;
+
+                case "auth/user-disabled":
+                    showMessage(text.disabled, "error");
+                    break;
+
+                case "auth/network-request-failed":
+                    showMessage(text.network, "error");
+                    break;
+
+                default:
+                    showMessage(text.error, "error");
+                    break;
+            }
+
+            loginButton.disabled = false;
+        }
+
+    });
+}
 
 // ============================================
 // FORGOT PASSWORD
 // ============================================
 
-forgotPassword.addEventListener("click", async function (event) {
-    event.preventDefault();
+if (forgotPassword) {
 
-    const email = emailInput.value.trim();
-    const text = getText();
+    forgotPassword.addEventListener("click", async function (event) {
 
-    if (!email) {
-        showMessage(text.enterEmail, "error");
-        emailInput.focus();
-        return;
-    }
+        event.preventDefault();
 
-    showMessage(text.sendingReset);
+        const email = emailInput?.value.trim();
+        const text = getText();
 
-    try {
-        await sendPasswordResetEmail(auth, email);
+        if (!email) {
 
-        showMessage(text.resetSent, "success");
+            showMessage(text.enterEmail, "error");
 
-    } catch (error) {
-        console.error("Password reset error:", error.code);
+            emailInput?.focus();
 
-        showMessage(text.resetError, "error");
-    }
-});
+            return;
+        }
+
+        showMessage(text.sendingReset);
+
+        try {
+
+            await sendPasswordResetEmail(auth, email);
+
+            showMessage(text.resetSent, "success");
+
+        } catch (error) {
+
+            console.error("Password reset error:", error.code);
+
+            showMessage(text.resetError, "error");
+        }
+
+    });
+}

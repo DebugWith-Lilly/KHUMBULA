@@ -1,6 +1,16 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+
 import { getAuth } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+
+import {
+    getAnalytics,
+    isSupported
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+
+// ============================================
+// KHUMBULA FIREBASE CONFIGURATION
+// ============================================
 
 const firebaseConfig = {
     apiKey: "AIzaSyBfuA7I-yKTiTDytNl8NfPm4DXnqES9t9o",
@@ -12,15 +22,36 @@ const firebaseConfig = {
     measurementId: "G-LY8N65GST1"
 };
 
+// ============================================
+// INITIALISE FIREBASE
+// ============================================
+
 const app = initializeApp(firebaseConfig);
+
+// Firebase Authentication
 const auth = getAuth(app);
+
+// ============================================
+// FIREBASE ANALYTICS
+// ============================================
 
 let analytics = null;
 
-isSupported().then((supported) => {
-    if (supported) {
-        analytics = getAnalytics(app);
-    }
-});
+const analyticsReady = isSupported()
+    .then((supported) => {
+        if (supported) {
+            analytics = getAnalytics(app);
+        }
 
-export { app, auth, analytics };
+        return analytics;
+    })
+    .catch((error) => {
+        console.warn("Firebase Analytics unavailable:", error);
+        return null;
+    });
+
+// ============================================
+// EXPORT FIREBASE SERVICES
+// ============================================
+
+export { app, auth, analytics, analyticsReady };
