@@ -1,18 +1,15 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>KHUMBULA | Shop & Support</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-
     <link rel="stylesheet" href="style.css">
-    <script src="shop.js" defer></script>
 
     <style>
         * {
@@ -27,19 +24,14 @@
             --card: #FFF8EF;
             --terracotta: #C77B4D;
             --terracotta-dark: #AD653F;
-            --caramel: #D08A5C;
             --brown: #654331;
             --dark-brown: #493126;
             --olive: #85845B;
-            --olive-dark: #6F704B;
             --sage: #DCE0CA;
-            --peach: #F1D8C5;
-            --gold: #E9D7B5;
             --text: #49382D;
             --muted: #897565;
             --border: #EBD9C8;
             --deep-green: #294832;
-            --deep-green-light: #36583B;
             --shadow: 0 8px 25px rgba(104, 68, 45, 0.08);
         }
 
@@ -51,21 +43,11 @@
             overflow-x: hidden;
         }
 
-        a {
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        button,
-        input,
-        select {
+        button, input, select {
             font-family: inherit;
         }
 
-        /* CORNER DECORATIONS */
-
-        .corner-tl,
-        .corner-bl,
-        .corner-br {
+        .corner-tl, .corner-bl, .corner-br {
             position: fixed;
             pointer-events: none;
             z-index: 0;
@@ -78,7 +60,7 @@
             left: 0;
             width: 130px;
             height: 130px;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 150'%3E%3Cpath fill='%23C77B4D' d='M0 0h90C40 0 0 40 0 90z'/%3E%3Cpath fill='none' stroke='%23FFF8EF' stroke-width='3' stroke-linecap='round' d='M15 15l25 25M25 10l20 20M35 5l15 15'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 150'%3E%3Cpath fill='%23C77B4D' d='M0 0h90C40 0 0 40 0 90z'/%3E%3Cpath fill='none' stroke='%23FFF8EF' stroke-width='3' d='M15 15l25 25M25 10l20 20M35 5l15 15'/%3E%3C/svg%3E");
         }
 
         .corner-bl {
@@ -87,7 +69,7 @@
             width: 140px;
             height: 140px;
             background-position: bottom left;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cpath fill='%2385845B' d='M0 160V80c30 0 60 20 60 50s-30 30-60 30z'/%3E%3Cpath fill='%236F704B' d='M20 160v-50c20 0 40 10 40 30s-20 20-40 20z'/%3E%3Cpath fill='%23C77B4D' d='M40 110c15-20 40-20 50-5-10 15-35 15-50 5z'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cpath fill='%2385845B' d='M0 160V80c30 0 60 20 60 50s-30 30-60 30z'/%3E%3Cpath fill='%236F704B' d='M20 160v-50c20 0 40 10 40 30s-20 20-40 20z'/%3E%3C/svg%3E");
         }
 
         .corner-br {
@@ -96,10 +78,8 @@
             width: 180px;
             height: 180px;
             background-position: bottom right;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath fill='%23C77B4D' d='M200 200H80c0-66 54-120 120-120z'/%3E%3Cpath fill='%2385845B' d='M200 200h-50c0-40 30-70 70-70z'/%3E%3Cpath fill='none' stroke='%23FFF8EF' stroke-width='4' d='M140 200l60-60M120 200l80-80M160 200l40-40'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath fill='%23C77B4D' d='M200 200H80c0-66 54-120 120-120z'/%3E%3Cpath fill='%2385845B' d='M200 200h-50c0-40 30-70 70-70z'/%3E%3C/svg%3E");
         }
-
-        /* PAGE LAYOUT */
 
         .shop-container {
             position: relative;
@@ -117,12 +97,9 @@
             margin: 0 auto;
         }
 
-        /* PAGE HEADING */
-
         .page-heading {
             text-align: center;
             margin: 10px auto 35px;
-            width: 100%;
         }
 
         .page-heading h1 {
@@ -136,11 +113,8 @@
         .page-heading p {
             color: var(--muted);
             font-size: 0.88rem;
-            font-weight: 400;
             line-height: 1.8;
         }
-
-        /* TABS */
 
         .tabs {
             display: flex;
@@ -169,7 +143,6 @@
         .tab-button.active {
             background: var(--terracotta);
             color: white;
-            box-shadow: 0 4px 12px rgba(175, 103, 62, 0.17);
         }
 
         .tab-panel {
@@ -179,8 +152,6 @@
         .tab-panel.active {
             display: block;
         }
-
-        /* SECTION CARDS */
 
         .section-card {
             background: var(--card);
@@ -205,10 +176,7 @@
             font-weight: 700;
         }
 
-        /* SEARCH AND FILTERS */
-
-        .search-input,
-        .filter-select {
+        .search-input {
             width: 100%;
             padding: 13px 16px;
             border: 1px solid var(--border);
@@ -217,11 +185,9 @@
             background: #FFFCF7;
             color: var(--text);
             font-size: 0.82rem;
-            transition: border 0.2s ease;
         }
 
-        .search-input:focus,
-        .filter-select:focus {
+        .search-input:focus {
             border-color: var(--terracotta);
         }
 
@@ -229,18 +195,7 @@
             margin-bottom: 22px;
         }
 
-        .filter-row {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-
-        .filter-row > * {
-            flex: 1;
-            min-width: 0;
-        }
-
-        /* PRODUCTS */
+        /* PRODUCT GRID */
 
         .product-grid {
             display: grid;
@@ -263,9 +218,18 @@
 
         .product-image {
             width: 100%;
-            height: 155px;
+            height: 190px;
             background: #F1E4D5;
             border-bottom: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .product-image img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
         }
 
         .product-info {
@@ -319,29 +283,144 @@
 
         /* SERVICES */
 
+        .service-group {
+            margin-top: 27px;
+        }
+
+        .service-group:first-of-type {
+            margin-top: 0;
+        }
+
+        .service-group-heading {
+            margin-bottom: 16px;
+        }
+
+        .service-group-heading h3 {
+            color: var(--brown);
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .service-group-heading p {
+            color: var(--muted);
+            font-size: 0.76rem;
+            line-height: 1.7;
+        }
+
         .service-list {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
+            gap: 16px;
         }
 
         .service-card {
-            padding: 18px;
+            padding: 20px;
             border: 1px solid var(--border);
-            border-radius: 16px;
+            border-radius: 17px;
             background: #FFFCF7;
+            transition: 0.2s ease;
         }
 
-        .service-card h3 {
+        .service-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow);
+        }
+
+        .service-profile-top {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 15px;
+        }
+
+        .service-avatar {
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            background: var(--sage);
+            color: var(--deep-green);
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .driver-avatar {
+            background: #F2E0D2;
+            color: var(--terracotta-dark);
+        }
+
+        .service-profile-details h4 {
             color: var(--dark-brown);
-            font-size: 0.9rem;
-            margin-bottom: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 4px;
         }
 
-        .service-card p {
+        .service-role {
+            color: var(--olive);
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .service-description {
+            min-height: 48px;
             color: var(--muted);
             font-size: 0.75rem;
-            line-height: 1.5;
+            line-height: 1.7;
+            margin-bottom: 14px;
+        }
+
+        .service-tag {
+            display: inline-block;
+            padding: 6px 10px;
+            margin-bottom: 15px;
+            border-radius: 20px;
+            background: #F3E5D6;
+            color: var(--brown);
+            font-size: 0.66rem;
+            font-weight: 500;
+        }
+
+        .call-button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 14px;
+            border: none;
+            border-radius: 11px;
+            background: var(--terracotta);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .call-button:hover:not(:disabled) {
+            background: var(--terracotta-dark);
+        }
+
+        .call-button:disabled {
+            background: #D8C8B9;
+            color: #79695C;
+            cursor: not-allowed;
+        }
+
+        .service-notice {
+            margin-top: 22px;
+            padding: 15px 17px;
+            border-radius: 13px;
+            background: #F1E8D9;
+            color: var(--brown);
+            font-size: 0.73rem;
+            line-height: 1.7;
         }
 
         /* CART */
@@ -417,8 +496,6 @@
             color: var(--muted);
             font-size: 0.82rem;
         }
-
-        /* CART SUMMARY */
 
         .cart-summary {
             margin-top: 25px;
@@ -508,7 +585,6 @@
             border-radius: 30px;
             box-shadow: 0 10px 35px rgba(101, 67, 49, 0.14);
             backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
             z-index: 1000;
         }
 
@@ -533,8 +609,7 @@
             transition: transform 0.2s ease;
         }
 
-        .nav-item:hover,
-        .nav-item.active {
+        .nav-item:hover, .nav-item.active {
             color: var(--deep-green);
             font-weight: 700;
         }
@@ -571,7 +646,7 @@
             justify-content: center;
             color: white;
             box-shadow: 0 6px 18px rgba(175, 103, 62, 0.3);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.2s ease;
         }
 
         .location-button svg {
@@ -582,7 +657,6 @@
 
         .location-nav:hover .location-button {
             transform: translateY(-4px);
-            box-shadow: 0 10px 22px rgba(175, 103, 62, 0.4);
         }
 
         .location-label {
@@ -592,8 +666,6 @@
         [hidden] {
             display: none !important;
         }
-
-        /* RESPONSIVE */
 
         @media (max-width: 900px) {
             .product-grid {
@@ -654,7 +726,7 @@
             }
 
             .product-image {
-                height: 115px;
+                height: 135px;
             }
 
             .product-info {
@@ -682,8 +754,12 @@
                 grid-template-columns: 1fr;
             }
 
-            .filter-row {
-                flex-direction: column;
+            .service-description {
+                min-height: auto;
+            }
+
+            .cart-item {
+                flex-wrap: wrap;
             }
 
             .bottom-nav {
@@ -720,9 +796,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            *,
-            *::before,
-            *::after {
+            *, *::before, *::after {
                 transition: none !important;
             }
         }
@@ -738,7 +812,6 @@
     <main class="shop-container">
         <div class="shop-content">
 
-            <!-- PAGE TITLE -->
             <header class="page-heading">
                 <h1>Shop &amp; Support</h1>
                 <p>A little something to make every day feel easier.</p>
@@ -811,32 +884,48 @@
                         <h2>Professional Support</h2>
                     </div>
 
-                    <div class="filter-row">
+                    <!-- CARETAKERS -->
+                    <div class="service-group">
 
-                        <select
-                            id="service-category"
-                            class="filter-select"
-                            aria-label="Filter services by category">
+                        <div class="service-group-heading">
+                            <h3>Find a Caretaker</h3>
+                            <p>
+                                Explore support options for everyday care,
+                                companionship and memory care.
+                            </p>
+                        </div>
 
-                            <option value="all">All categories</option>
-                            <option value="Psychologist">Psychologist</option>
-                            <option value="Therapist">Therapist</option>
-                            <option value="Caregiver">Caregiver</option>
-                            <option value="Healthcare">Healthcare</option>
-                            <option value="Other">Other</option>
-
-                        </select>
-
-                        <input
-                            type="search"
-                            id="service-search"
-                            class="search-input"
-                            placeholder="Search services..."
-                            aria-label="Search services">
+                        <div
+                            id="caretaker-list"
+                            class="service-list">
+                        </div>
 
                     </div>
 
-                    <div id="service-list" class="service-list"></div>
+                    <!-- DRIVERS -->
+                    <div class="service-group">
+
+                        <div class="service-group-heading">
+                            <h3>Find a Driver</h3>
+                            <p>
+                                Find transport support for appointments,
+                                shopping and everyday journeys.
+                            </p>
+                        </div>
+
+                        <div
+                            id="driver-list"
+                            class="service-list">
+                        </div>
+
+                    </div>
+
+                    <div class="service-notice">
+                        <strong>Please note:</strong>
+                        These are sample profiles for demonstration.
+                        Contact details must be verified and added before
+                        calling or arranging a service.
+                    </div>
 
                 </div>
 
@@ -896,7 +985,6 @@
                         <div id="cart-message"></div>
 
                         <div id="checkout-section" hidden>
-
                             <div id="checkout-result"></div>
 
                             <button
@@ -905,7 +993,6 @@
                                 class="action-button secondary-button">
                                 Close
                             </button>
-
                         </div>
 
                     </div>
@@ -922,8 +1009,7 @@
 
         <a href="dashboard.html" class="nav-item">
 
-            <svg
-                viewBox="0 0 24 24"
+            <svg viewBox="0 0 24 24"
                 fill="none"
                 stroke-width="1.8"
                 stroke-linecap="round"
@@ -939,15 +1025,13 @@
 
         </a>
 
-        <a
-            href="location.html"
+        <a href="location.html"
             class="location-nav"
             aria-label="Open location">
 
             <div class="location-button">
 
-                <svg
-                    viewBox="0 0 24 24"
+                <svg viewBox="0 0 24 24"
                     fill="none"
                     stroke-width="1.9"
                     stroke-linecap="round"
@@ -966,8 +1050,7 @@
 
         <a href="reminders.html" class="nav-item">
 
-            <svg
-                viewBox="0 0 24 24"
+            <svg viewBox="0 0 24 24"
                 fill="none"
                 stroke-width="1.8"
                 stroke-linecap="round"
@@ -983,6 +1066,8 @@
         </a>
 
     </nav>
+
+    <script src="shop.js" defer></script>
 
 </body>
 </html>

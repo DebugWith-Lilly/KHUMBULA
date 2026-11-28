@@ -1,353 +1,302 @@
+/* =========================================
+   KHUMBULA SHOP
+========================================= */
 
-import { auth, db } from "./firebase.js";
-
-import {
-    signInWithEmailAndPassword,
-    sendPasswordResetEmail
-} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
-
-import {
-    doc,
-    setDoc,
-    serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
-
-// ========================================
-// KHUMBULA LOGIN
-// ========================================
-
-console.log("KHUMBULA login script loaded!");
-
-// ========================================
-// ELEMENTS
-// ========================================
-
-const loginForm = document.getElementById("login-form");
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
-const loginButton = document.getElementById("login-button");
-const loginMessage = document.getElementById("login-message");
-
-const forgotPasswordLink = document.getElementById("forgot-password");
-const togglePassword = document.getElementById("togglePassword");
-
-const languageOptions = document.querySelectorAll(".language-option");
-const selectedLanguageInput = document.getElementById("selected-language");
-
-// Stop if this script is accidentally loaded on another page.
-if (!loginForm) {
-    console.log("Login form not found. Login script stopped.");
-} else {
-
-// ========================================
-// SETTINGS
-// ========================================
-
-const MAX_ATTEMPTS = 3;
-const LOCKOUT_TIME = 15 * 60 * 1000;
-
-const ATTEMPTS_KEY = "khumbula_failed_login_attempts";
-const LOCKOUT_KEY = "khumbula_login_lockout_until";
-const LANGUAGE_KEY = "khumbula_selected_language";
-
-// ========================================
-// MESSAGE HELPER
-// ========================================
-
-function showMessage(message) {
-    if (loginMessage) {
-        loginMessage.textContent = message;
+const products = [
+    {
+        id: 1,
+        name: "Khumbula Care Package",
+        price: 299.99,
+        image: "assets/packages.jpeg",
+        category: "Care"
+    },
+    {
+        id: 2,
+        name: "Khumbula Journal",
+        price: 149.99,
+        image: "assets/journal.jpeg",
+        category: "Memory"
+    },
+    {
+        id: 3,
+        name: "Adult Diapers",
+        price: 179.99,
+        image: "assets/adult-diapers.jpeg",
+        category: "Essentials"
+    },
+    {
+        id: 4,
+        name: "Bed Liners",
+        price: 199.99,
+        image: "assets/bed-liners.jpeg",
+        category: "Essentials"
+    },
+    {
+        id: 5,
+        name: "Wet Wipes",
+        price: 59.99,
+        image: "assets/wet-wipes.jpeg",
+        category: "Essentials"
+    },
+    {
+        id: 6,
+        name: "Baby Powder",
+        price: 49.99,
+        image: "assets/baby-powder.jpeg",
+        category: "Essentials"
     }
+];
+
+let cart = JSON.parse(localStorage.getItem("khumbula_shop_cart_v2")) || [];
+
+const productList = document.getElementById("product-list");
+const searchInput = document.getElementById("product-search");
+
+function formatPrice(price) {
+    return `R${Number(price).toFixed(2)}`;
 }
 
-// ========================================
-// LANGUAGE SELECTION
-// ========================================
-
-function getSelectedLanguage() {
-    return localStorage.getItem(LANGUAGE_KEY) || "en";
+function saveCart() {
+    localStorage.setItem("khumbula_shop_cart_v2", JSON.stringify(cart));
+    updateCart();
 }
 
-function saveSelectedLanguage(language) {
-    localStorage.setItem(LANGUAGE_KEY, language);
-}
+function displayProducts(items = products) {
+    if (!productList) return;
 
-function restoreLanguageSelection() {
-    const savedLanguage = getSelectedLanguage();
-
-    if (selectedLanguageInput) {
-        selectedLanguageInput.value = savedLanguage;
-    }
-
-    languageOptions.forEach(option => {
-        const isSelected = option.dataset.language === savedLanguage;
-
-        option.classList.toggle("selected", isSelected);
-        option.setAttribute("aria-pressed", String(isSelected));
-    });
-}
-
-languageOptions.forEach(option => {
-    option.addEventListener("click", () => {
-        const language = option.dataset.language;
-
-        if (!language) return;
-
-        languageOptions.forEach(item => {
-            item.classList.remove("selected");
-            item.setAttribute("aria-pressed", "false");
-        });
-
-        option.classList.add("selected");
-        option.setAttribute("aria-pressed", "true");
-
-        if (selectedLanguageInput) {
-            selectedLanguageInput.value = language;
-        }
-
-        saveSelectedLanguage(language);
-    });
-});
-
-restoreLanguageSelection();
-
-// ========================================
-// SHOW / HIDE PASSWORD
-// ========================================
-
-if (togglePassword && passwordInput) {
-    togglePassword.addEventListener("click", () => {
-        const isPassword = passwordInput.type === "password";
-
-        passwordInput.type = isPassword ? "text" : "password";
-        togglePassword.textContent = isPassword ? "Hide" : "Show";
-
-        togglePassword.setAttribute(
-            "aria-label",
-            isPassword ? "Hide password" : "Show password"
-        );
-    });
-}
-
-// ========================================
-// LOGIN ATTEMPT TRACKING
-// ========================================
-
-function getFailedAttempts() {
-    return Number(sessionStorage.getItem(ATTEMPTS_KEY) || 0);
-}
-
-function getLockoutUntil() {
-    return Number(sessionStorage.getItem(LOCKOUT_KEY) || 0);
-}
-
-function clearLoginAttempts() {
-    sessionStorage.removeItem(ATTEMPTS_KEY);
-    sessionStorage.removeItem(LOCKOUT_KEY);
-}
-
-function updateLockout() {
-    const remaining = getLockoutUntil() - Date.now();
-
-    if (remaining <= 0) {
-        clearLoginAttempts();
-
-        emailInput.disabled = false;
-        passwordInput.disabled = false;
-        loginButton.disabled = false;
-
-        loginButton.textContent = "Log In";
-
-        showMessage("");
+    if (items.length === 0) {
+        productList.innerHTML = `
+            <div class="empty-state">
+                <h3>No products found</h3>
+                <p>Try searching for something else.</p>
+            </div>
+        `;
         return;
     }
 
-    emailInput.disabled = true;
-    passwordInput.disabled = true;
-    loginButton.disabled = true;
+    productList.innerHTML = items.map(product => `
+        <div class="product-card">
 
-    const minutes = Math.ceil(remaining / 60000);
+            <div class="product-image">
+                <img
+                    src="${product.image}"
+                    alt="${product.name}"
+                    onerror="this.style.display='none'; this.parentElement.setAttribute('aria-label', 'Image unavailable for ${product.name}')"
+                >
+            </div>
 
-    showMessage(
-        `Login is temporarily locked after 3 failed attempts. ` +
-        `Please try again in ${minutes} minute(s).`
+            <div class="product-info">
+                <span class="product-category">${product.category}</span>
+
+                <h3>${product.name}</h3>
+
+                <p class="product-price">
+                    ${formatPrice(product.price)}
+                </p>
+
+                <button
+                    class="add-to-cart-btn"
+                    onclick="addToCart(${product.id})"
+                >
+                    Add to Cart
+                </button>
+            </div>
+
+        </div>
+    `).join("");
+}
+
+function addToCart(productId) {
+    const product = products.find(item => item.id === productId);
+
+    if (!product) return;
+
+    const existingItem = cart.find(item => item.id === productId);
+
+    if (existingItem) {
+        existingItem.quantity++;
+    } else {
+        cart.push({
+            ...product,
+            quantity: 1
+        });
+    }
+
+    saveCart();
+    showMessage(`${product.name} added to your cart.`);
+}
+
+function removeFromCart(productId) {
+    cart = cart.filter(item => item.id !== productId);
+    saveCart();
+}
+
+function changeQuantity(productId, change) {
+    const item = cart.find(product => product.id === productId);
+
+    if (!item) return;
+
+    item.quantity += change;
+
+    if (item.quantity <= 0) {
+        removeFromCart(productId);
+    } else {
+        saveCart();
+    }
+}
+
+function clearCart() {
+    cart = [];
+    saveCart();
+}
+
+function updateCart() {
+    const cartContainer = document.getElementById("cart-items");
+    const cartCount = document.getElementById("cart-count");
+    const subtotalElement = document.getElementById("cart-subtotal");
+    const totalElement = document.getElementById("cart-total");
+
+    const totalQuantity = cart.reduce(
+        (sum, item) => sum + item.quantity,
+        0
     );
 
-    window.setTimeout(updateLockout, 1000);
-}
+    const subtotal = cart.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+    );
 
-function recordFailedAttempt() {
-    const attempts = getFailedAttempts() + 1;
-
-    sessionStorage.setItem(ATTEMPTS_KEY, String(attempts));
-
-    if (attempts >= MAX_ATTEMPTS) {
-        sessionStorage.setItem(
-            LOCKOUT_KEY,
-            String(Date.now() + LOCKOUT_TIME)
-        );
-
-        updateLockout();
-    } else {
-        const remaining = MAX_ATTEMPTS - attempts;
-
-        showMessage(
-            `Incorrect email or password. ` +
-            `${remaining} attempt(s) remaining.`
-        );
+    if (cartCount) {
+        cartCount.textContent = totalQuantity;
     }
-}
 
-// Restore lockout if one is active.
-if (getLockoutUntil() > Date.now()) {
-    updateLockout();
-} else {
-    clearLoginAttempts();
-}
+    if (subtotalElement) {
+        subtotalElement.textContent = formatPrice(subtotal);
+    }
 
-// ========================================
-// FIREBASE LOGIN
-// ========================================
+    if (totalElement) {
+        totalElement.textContent = formatPrice(subtotal);
+    }
 
-loginForm.addEventListener("submit", async event => {
-    event.preventDefault();
+    if (!cartContainer) return;
 
-    if (getLockoutUntil() > Date.now()) {
-        updateLockout();
+    if (cart.length === 0) {
+        cartContainer.innerHTML = `
+            <div class="empty-state">
+                <h3>Your cart is empty</h3>
+                <p>Add products to get started.</p>
+            </div>
+        `;
         return;
     }
 
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
+    cartContainer.innerHTML = cart.map(item => `
+        <div class="cart-item">
 
-    const language =
-        selectedLanguageInput?.value || getSelectedLanguage();
+            <div class="cart-item-details">
+                <h4>${item.name}</h4>
+                <p>${formatPrice(item.price)}</p>
+            </div>
 
-    if (!email || !password) {
-        showMessage("Please enter your email and password.");
+            <div class="cart-quantity">
+                <button onclick="changeQuantity(${item.id}, -1)">−</button>
+
+                <span>${item.quantity}</span>
+
+                <button onclick="changeQuantity(${item.id}, 1)">+</button>
+            </div>
+
+            <button
+                class="remove-cart-item"
+                onclick="removeFromCart(${item.id})"
+            >
+                Remove
+            </button>
+
+        </div>
+    `).join("");
+}
+
+function showMessage(message) {
+    let notification = document.getElementById("shop-notification");
+
+    if (!notification) {
+        notification = document.createElement("div");
+        notification.id = "shop-notification";
+        notification.style.cssText = `
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #354b38;
+            color: white;
+            padding: 14px 22px;
+            border-radius: 12px;
+            z-index: 9999;
+            font-family: Poppins, sans-serif;
+            font-size: 13px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        `;
+
+        document.body.appendChild(notification);
+    }
+
+    notification.textContent = message;
+    notification.style.display = "block";
+
+    clearTimeout(notification.timeout);
+
+    notification.timeout = setTimeout(() => {
+        notification.style.display = "none";
+    }, 2500);
+}
+
+function searchProducts() {
+    if (!searchInput) return;
+
+    const searchTerm = searchInput.value.toLowerCase().trim();
+
+    const filteredProducts = products.filter(product =>
+        product.name.toLowerCase().includes(searchTerm) ||
+        product.category.toLowerCase().includes(searchTerm)
+    );
+
+    displayProducts(filteredProducts);
+}
+
+function checkout() {
+    if (cart.length === 0) {
+        showMessage("Your cart is empty.");
         return;
     }
 
-    loginButton.disabled = true;
-    loginButton.textContent = "Logging in...";
-    showMessage("");
+    alert(
+        "Thank you for shopping with KHUMBULA!\n\n" +
+        "Your cart is ready. Payment processing is not connected yet."
+    );
+}
 
-    try {
-        // Sign in using Firebase Authentication.
-        const credential = await signInWithEmailAndPassword(
-            auth,
-            email,
-            password
-        );
+/* =========================================
+   INITIALISE SHOP
+========================================= */
 
-        const user = credential.user;
+document.addEventListener("DOMContentLoaded", () => {
+    displayProducts();
+    updateCart();
 
-        // Clear failed login attempts.
-        clearLoginAttempts();
+    if (searchInput) {
+        searchInput.addEventListener("input", searchProducts);
+    }
 
-        // Save the user's preferred language.
-        loginButton.textContent = "Preparing your account...";
+    const clearCartButton = document.getElementById("clear-cart");
 
-        try {
-            await setDoc(
-                doc(db, "users", user.uid),
-                {
-                    preferredLanguage: language,
-                    updatedAt: serverTimestamp()
-                },
-                { merge: true }
-            );
-        } catch (error) {
-            console.error("Could not save language preference:", error);
-        }
+    if (clearCartButton) {
+        clearCartButton.addEventListener("click", clearCart);
+    }
 
-        // Save language locally too.
-        saveSelectedLanguage(language);
+    const checkoutButton = document.getElementById("checkout-btn");
 
-        // Open the dashboard.
-        window.location.href = "dashboard.html";
-
-    } catch (error) {
-        console.error("KHUMBULA login error:", error.code);
-
-        if (
-            error.code === "auth/invalid-credential" ||
-            error.code === "auth/user-not-found" ||
-            error.code === "auth/wrong-password"
-        ) {
-            recordFailedAttempt();
-
-        } else if (error.code === "auth/invalid-email") {
-            showMessage("Please enter a valid email address.");
-
-        } else if (error.code === "auth/too-many-requests") {
-            showMessage(
-                "Too many attempts. Please try again later."
-            );
-
-        } else if (error.code === "auth/network-request-failed") {
-            showMessage(
-                "Connection problem. Please check your internet."
-            );
-
-        } else if (error.code === "auth/operation-not-allowed") {
-            showMessage(
-                "Email/password login is not enabled in Firebase."
-            );
-
-        } else {
-            showMessage("Login failed. Please try again.");
-        }
-
-        if (getLockoutUntil() > Date.now()) {
-            loginButton.disabled = true;
-        } else {
-            loginButton.disabled = false;
-            loginButton.textContent = "Log In";
-        }
+    if (checkoutButton) {
+        checkoutButton.addEventListener("click", checkout);
     }
 });
-
-// ========================================
-// FORGOT PASSWORD
-// ========================================
-
-if (forgotPasswordLink) {
-    forgotPasswordLink.addEventListener("click", async event => {
-        event.preventDefault();
-
-        const email = emailInput.value.trim();
-
-        if (!email) {
-            showMessage(
-                "Enter your email address first, then click Forgot Password."
-            );
-
-            emailInput.focus();
-            return;
-        }
-
-        showMessage("Sending password reset email...");
-
-        try {
-            await sendPasswordResetEmail(auth, email);
-
-            showMessage(
-                "If an account exists for that email, a reset email will be sent."
-            );
-
-        } catch (error) {
-            console.error("Password reset error:", error.code);
-
-            if (error.code === "auth/invalid-email") {
-                showMessage("Please enter a valid email address.");
-            } else {
-                showMessage(
-                    "Could not send the reset email. Please try again."
-                );
-            }
-        }
-    });
-}
-
-}

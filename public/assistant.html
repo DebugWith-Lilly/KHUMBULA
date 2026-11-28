@@ -1,0 +1,583 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KHUMBULA | Memory Assistant</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --purple: #A78BFA;
+    --purple-light: #C4B5FD;
+    --purple-bright: #E9DEFF;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: 'DM Mono', monospace;
+}
+
+#assistant-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 100dvh;
+    overflow: hidden;
+    background: #000;
+    isolation: isolate;
+}
+
+.screen-grid {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(167,139,250,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(167,139,250,.055) 1px, transparent 1px),
+        linear-gradient(rgba(167,139,250,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(167,139,250,.025) 1px, transparent 1px);
+    background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+}
+
+.screen-scanlines {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 3px,
+        rgba(167,139,250,.025) 4px
+    );
+}
+
+.screen-corner {
+    position: absolute;
+    width: 45px;
+    height: 45px;
+    z-index: 5;
+    pointer-events: none;
+    border-color: #BFA7FF;
+    border-style: solid;
+    border-width: 0;
+    filter: drop-shadow(0 0 6px rgba(167,139,250,.9))
+            drop-shadow(0 0 16px rgba(167,139,250,.6));
+    animation: cornerHologram 3.2s ease-in-out infinite;
+}
+
+.top-left { top: 28px; left: 28px; border-top-width: 2px; border-left-width: 2px; }
+.top-right { top: 28px; right: 28px; border-top-width: 2px; border-right-width: 2px; animation-delay: .7s; }
+.bottom-left { bottom: 28px; left: 28px; border-bottom-width: 2px; border-left-width: 2px; animation-delay: 1.4s; }
+.bottom-right { bottom: 28px; right: 28px; border-bottom-width: 2px; border-right-width: 2px; animation-delay: 2.1s; }
+
+#drone-camera {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+    display: none;
+    background: #000;
+}
+
+#face-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    display: none;
+    transform: scaleX(-1);
+    filter: drop-shadow(0 0 7px rgba(167,139,250,.8))
+            drop-shadow(0 0 17px rgba(167,139,250,.5));
+}
+
+#assistant-screen.camera-active #drone-camera,
+#assistant-screen.camera-active #face-overlay {
+    display: block;
+}
+
+#assistant-screen.camera-active .camera-launcher {
+    display: none;
+}
+
+.camera-launcher {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 6;
+    transform: translate(-50%, -50%);
+    width: 150px;
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+}
+
+.camera-hologram {
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(167,139,250,.7);
+    border-radius: 50%;
+    box-shadow: 0 0 20px rgba(167,139,250,.35),
+                0 0 45px rgba(167,139,250,.18),
+                inset 0 0 25px rgba(167,139,250,.2);
+    animation: hologramPulse 2.8s ease-in-out infinite;
+}
+
+.camera-hologram::before,
+.camera-hologram::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(167,139,250,.35);
+}
+
+.camera-hologram::before { inset: 12px; }
+
+.camera-hologram::after {
+    inset: -9px;
+    border-style: dashed;
+    animation: hologramRotate 18s linear infinite;
+}
+
+.camera-icon {
+    position: relative;
+    z-index: 2;
+    width: 54px;
+    height: 54px;
+    color: var(--purple-light);
+    filter: drop-shadow(0 0 10px rgba(167,139,250,1))
+            drop-shadow(0 0 25px rgba(167,139,250,.7));
+}
+
+.back-button {
+    position: absolute;
+    top: 42px;
+    left: 50%;
+    z-index: 12;
+    transform: translateX(-50%);
+    width: 46px;
+    height: 46px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--purple-light);
+    background: #171026;
+    border: 1px solid rgba(167,139,250,.7);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 15px rgba(167,139,250,.35),
+                0 0 28px rgba(167,139,250,.15);
+}
+
+#assistant-screen.camera-active .back-button { display: flex; }
+.back-button svg { width: 21px; height: 21px; }
+
+.memory-card {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    z-index: 9;
+    width: min(405px, calc(100% - 110px));
+    padding: 23px;
+    color: #F8F4FF;
+    background: linear-gradient(145deg, #302044, #21142F 75%);
+    border: 1px solid #B69AFF;
+    border-radius: 19px;
+    box-shadow: 0 0 22px rgba(167,139,250,.42),
+                0 0 55px rgba(167,139,250,.2),
+                inset 0 0 25px rgba(167,139,250,.1);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-12px) scale(.97);
+    transition: .4s ease;
+}
+
+.memory-card.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.memory-header { display: flex; align-items: center; gap: 15px; margin-bottom: 19px; }
+
+.memory-avatar {
+    width: 61px;
+    height: 61px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 25px;
+    font-weight: 500;
+    background: linear-gradient(145deg, #9875C5, #50356F);
+    border: 2px solid #E1D2FF;
+    box-shadow: 0 0 16px rgba(167,139,250,.6),
+                inset 0 0 12px rgba(255,255,255,.15);
+}
+
+.memory-person { flex: 1; min-width: 0; }
+.memory-name { color: #fff; font-size: 20px; font-weight: 500; margin-bottom: 8px; }
+.memory-relation {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    color: #F4E9FF;
+    font-size: 10px;
+    letter-spacing: .7px;
+    background: #76529B;
+    border: 1px solid #B99BDD;
+}
+
+.memory-divider {
+    height: 1px;
+    margin: 16px 0;
+    background: linear-gradient(90deg, transparent, #9B7BC0, transparent);
+}
+
+.conversation-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 13px;
+    color: #E9DAFF;
+    font-size: 13px;
+}
+
+.conversation-heading svg {
+    width: 23px;
+    height: 23px;
+    color: #D8C5FF;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 6px rgba(167,139,250,.8));
+}
+
+.conversation-message {
+    margin-left: 32px;
+    padding: 15px 16px;
+    color: #FBF8FF;
+    font-size: 12px;
+    line-height: 1.9;
+    background: #3A2850;
+    border-left: 3px solid #C4A5FF;
+    border-radius: 0 11px 11px 0;
+}
+
+.conversation-time {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 15px 0 0 32px;
+    color: #E0D2F4;
+    font-size: 11px;
+}
+
+.conversation-time svg {
+    width: 20px;
+    height: 20px;
+    color: #D0B5FF;
+    filter: drop-shadow(0 0 6px rgba(167,139,250,.8));
+    flex-shrink: 0;
+}
+
+.memory-status {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 19px;
+    padding-top: 14px;
+    border-top: 1px solid #59436F;
+    color: #DCCAFF;
+    font-size: 9px;
+    letter-spacing: 1.2px;
+}
+
+.memory-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #C4B5FD;
+    box-shadow: 0 0 12px #A78BFA;
+    animation: statusPulse 1.5s ease-in-out infinite;
+}
+
+/* MANUAL RECORDING CONTROL */
+
+.recording-control {
+    position: absolute;
+    z-index: 11;
+    bottom: 42px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-width: 230px;
+    padding: 15px 23px;
+    color: #F0E8FF;
+    background: linear-gradient(145deg, #352249, #21142F);
+    border: 1px solid #B69AFF;
+    border-radius: 30px;
+    box-shadow: 0 0 18px rgba(167,139,250,.4),
+                0 0 38px rgba(167,139,250,.18);
+    cursor: pointer;
+    font-family: inherit;
+    transition: .3s ease;
+}
+
+#assistant-screen.camera-active .recording-control { display: flex; }
+
+.recording-control:hover:not(:disabled) {
+    box-shadow: 0 0 25px rgba(167,139,250,.65),
+                0 0 50px rgba(167,139,250,.3);
+    transform: translateX(-50%) scale(1.04);
+}
+
+.recording-control:disabled { cursor: wait; opacity: .85; }
+
+.recording-icon {
+    width: 21px;
+    height: 21px;
+    color: #E0D4FF;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 7px rgba(167,139,250,.9));
+}
+
+.recording-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #D3BFFF;
+    box-shadow: 0 0 11px #A78BFA;
+    animation: recordingPulse 1s ease-in-out infinite;
+    flex-shrink: 0;
+}
+
+.recording-control.is-recording {
+    border-color: #D9B8FF;
+    background: linear-gradient(145deg, #54316F, #281638);
+}
+
+.recording-control.is-transcribing { opacity: .85; }
+
+.recording-text {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* TRANSCRIPT */
+
+.transcript-card {
+    position: absolute;
+    z-index: 10;
+    bottom: 105px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    width: min(520px, calc(100% - 40px));
+    max-height: 35vh;
+    overflow-y: auto;
+    padding: 17px 19px;
+    color: #F7F1FF;
+    background: #241735;
+    border: 1px solid #A78BFA;
+    border-radius: 13px;
+    box-shadow: 0 0 22px rgba(167,139,250,.3);
+    opacity: 0;
+    visibility: hidden;
+    transition: .3s ease;
+}
+
+.transcript-card.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+.transcript-title {
+    color: #DCCAFF;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    margin-bottom: 9px;
+}
+
+.transcript-text {
+    font-size: 11px;
+    line-height: 1.8;
+    color: #fff;
+    overflow-wrap: anywhere;
+}
+
+.camera-error {
+    position: absolute;
+    z-index: 15;
+    left: 50%;
+    bottom: 110px;
+    transform: translateX(-50%);
+    width: min(85%, 420px);
+    padding: 13px 16px;
+    color: #E7DAFF;
+    background: #170F25;
+    border: 1px solid rgba(167,139,250,.7);
+    border-radius: 9px;
+    font-size: 11px;
+    line-height: 1.7;
+    text-align: center;
+    display: none;
+}
+
+.camera-error.visible { display: block; }
+
+@keyframes hologramPulse {
+    0%, 100% { opacity: .6; transform: scale(.96); }
+    50% { opacity: 1; transform: scale(1.04); }
+}
+@keyframes hologramRotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes cornerHologram { 0%,100% { opacity: .75; } 50% { opacity: 1; } }
+@keyframes statusPulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes recordingPulse { 0%,100% { opacity: .45; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.2); } }
+
+@media (max-width: 600px) {
+    .screen-corner { width: 32px; height: 32px; }
+    .top-left { top: 16px; left: 16px; }
+    .top-right { top: 16px; right: 16px; }
+    .bottom-left { bottom: 16px; left: 16px; }
+    .bottom-right { bottom: 16px; right: 16px; }
+    .camera-launcher { width: 125px; height: 125px; }
+    .camera-icon { width: 46px; height: 46px; }
+    .back-button { top: 25px; left: 38%; }
+    .memory-card { top: 15px; right: 13px; width: min(310px, calc(100% - 75px)); padding: 15px; border-radius: 15px; }
+    .memory-avatar { width: 47px; height: 47px; font-size: 19px; }
+    .memory-name { font-size: 16px; }
+    .memory-relation { font-size: 9px; }
+    .conversation-heading { font-size: 11px; }
+    .conversation-message { font-size: 10px; padding: 11px; }
+    .conversation-time { font-size: 10px; }
+    .recording-control { bottom: 25px; padding: 12px 17px; min-width: 215px; }
+    .transcript-card { bottom: 85px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+</style>
+</head>
+
+<body>
+<main id="assistant-screen">
+
+    <div class="screen-grid"></div>
+    <div class="screen-scanlines"></div>
+
+    <video id="drone-camera" autoplay muted playsinline></video>
+    <canvas id="face-overlay"></canvas>
+
+    <div class="screen-corner top-left"></div>
+    <div class="screen-corner top-right"></div>
+    <div class="screen-corner bottom-left"></div>
+    <div class="screen-corner bottom-right"></div>
+
+    <button class="camera-launcher" id="camera-button" type="button" aria-label="Activate camera">
+        <span class="camera-hologram"></span>
+        <svg class="camera-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 4h-4l-2 3H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4l-2-3Z"/>
+            <circle cx="12" cy="13" r="3.5"/>
+        </svg>
+    </button>
+
+    <button class="back-button" id="back-button" type="button" aria-label="Return to dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5"/>
+            <path d="m12 19-7-7 7-7"/>
+        </svg>
+    </button>
+
+    <section class="memory-card" id="memory-card">
+        <div class="memory-header">
+            <div class="memory-avatar">L</div>
+            <div class="memory-person">
+                <div class="memory-name">Lilly</div>
+                <div class="memory-relation">Your Granddaughter</div>
+            </div>
+        </div>
+
+        <div class="memory-divider"></div>
+
+        <div class="conversation-heading">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>
+                <path d="M8 12h.01M12 12h.01M16 12h.01"/>
+            </svg>
+            <span>Last Conversation</span>
+        </div>
+
+        <div class="conversation-message" id="last-conversation">
+            She will be attending the Nemisa Hackathon and she was excited.
+        </div>
+
+        <div class="conversation-time">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 6v6l4 2"/>
+            </svg>
+            <span>7 days ago</span>
+        </div>
+
+        <div class="memory-status">
+            <span class="memory-status-dot"></span>
+            MEMORY ASSISTANT ACTIVE
+        </div>
+    </section>
+
+    <!-- MANUAL RECORDING BUTTON -->
+    <button class="recording-control" id="recording-control" type="button" disabled>
+        <span class="recording-dot" id="recording-dot"></span>
+
+        <svg class="recording-icon" id="recording-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="12" rx="3"/>
+            <path d="M5 10a7 7 0 0 0 14 0"/>
+            <path d="M12 17v5"/>
+            <path d="M8 22h8"/>
+        </svg>
+
+        <span class="recording-text" id="recording-text">START RECORDING</span>
+    </button>
+
+    <section class="transcript-card" id="transcript-card">
+        <div class="transcript-title">CONVERSATION TRANSCRIPT</div>
+        <div class="transcript-text" id="transcript-text"></div>
+    </section>
+
+    <div class="camera-error" id="camera-error"></div>
+
+</main>
+
+<script type="module" src="assistant.js"></script>
+</body>
+</html>
