@@ -3,6 +3,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebas
 
 import { getAuth } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
+import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
 import {
     getAnalytics,
     isSupported
@@ -28,8 +30,9 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 
-// Firebase Authentication
 const auth = getAuth(app);
+
+const db = getFirestore(app);
 
 // ============================================
 // FIREBASE ANALYTICS
@@ -54,4 +57,10 @@ const analyticsReady = isSupported()
 // EXPORT FIREBASE SERVICES
 // ============================================
 
-export { app, auth, analytics, analyticsReady };
+export {
+    app,
+    auth,
+    db,
+    analytics,
+    analyticsReady
+};

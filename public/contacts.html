@@ -263,6 +263,7 @@
             font-size: 0.78rem;
             line-height: 1.65;
             max-width: 590px;
+            overflow-wrap: anywhere;
         }
 
         /* GREEN PHONE BUTTON */
@@ -685,7 +686,7 @@
                     >
 
                     <div class="contact-details">
-                        <h2 class="contact-name">Zanele</h2>
+                        <h2 class="contact-name">Lilly</h2>
                         <span class="contact-relationship">Granddaughter</span>
 
                         <div class="conversation-label">
@@ -695,9 +696,9 @@
                             Last conversation
                         </div>
 
-                        <p class="conversation-text">
-                            “Gogo, I’ll visit after school. We can look through our family photos together.”
-                        </p>
+                       <p class="conversation-text" id="lilly-last-conversation" aria-live="polite">
+    “She said she was excited and nervous about presenting on the last day of the hackathon.”
+</p>
                     </div>
 
                     <a href="tel:+27000000001" class="call-button" aria-label="Call Zanele">
@@ -875,6 +876,68 @@
         </a>
 
     </nav>
+
+    <!-- FIRESTORE: ZANELE'S LAST CONVERSATION -->
+    <script type="module">
+        import { db } from "./firebase.js";
+
+        import {
+            collection,
+            query,
+            orderBy,
+            limit,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        const zaneleConversation = document.getElementById(
+            "zanele-last-conversation"
+        );
+
+        const conversationsRef = collection(
+            db,
+            "contacts",
+            "zanele",
+            "conversations"
+        );
+
+        const latestConversationQuery = query(
+            conversationsRef,
+            orderBy("createdAt", "desc"),
+            limit(1)
+        );
+
+        onSnapshot(
+            latestConversationQuery,
+
+            (snapshot) => {
+                if (snapshot.empty) {
+                    return;
+                }
+
+                const latestDocument = snapshot.docs[0];
+                const conversation = latestDocument.data();
+
+                if (
+                    conversation.transcript &&
+                    conversation.transcript.trim()
+                ) {
+                    zaneleConversation.textContent =
+                        `“${conversation.transcript.trim()}”`;
+
+                    console.log(
+                        "Zanele's latest conversation updated."
+                    );
+                }
+            },
+
+            (error) => {
+                console.error(
+                    "Could not load Zanele's conversations:",
+                    error
+                );
+            }
+        );
+    </script>
 
 </body>
 </html>

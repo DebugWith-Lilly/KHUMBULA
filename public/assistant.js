@@ -223,7 +223,6 @@ async function startCamera() {
         if (!cameraActive) return;
 
         setRecordingButton("ready");
-
         startFaceDetection();
 
         console.log("KHUMBULA camera activated.");
@@ -436,7 +435,6 @@ async function startAudioRecording() {
 
             mediaRecorder = null;
             isRecording = false;
-
             recordedChunks = [];
 
             if (!cameraActive) return;
@@ -541,12 +539,18 @@ async function sendAudioToWhisper(audioBlob) {
             );
         }
 
-        showTranscript(
-            result.transcript?.trim() ||
-            "No speech was detected in this recording."
-        );
+        const transcript = result.transcript?.trim();
 
-        console.log("Transcription completed:", result.transcript);
+        if (!transcript) {
+            showTranscript("No speech was detected in this recording.");
+            return;
+        }
+
+        // Display the transcription only.
+        // Nothing is saved to Firestore.
+        showTranscript(transcript);
+
+        console.log("Transcription completed:", transcript);
 
     } catch (error) {
         console.error("Transcription failed:", error);
@@ -590,7 +594,7 @@ function stopCamera() {
         animationFrame = null;
     }
 
-    // Leaving the page cancels recording without uploading unfinished audio.
+    // Cancel unfinished recording when leaving the page.
     if (mediaRecorder && mediaRecorder.state !== "inactive") {
         mediaRecorder.onstop = null;
         mediaRecorder.stop();
